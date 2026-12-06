@@ -3,8 +3,8 @@
 Give :func:`short_ids` the text of each row and get the smallest id per row that tells it apart from every
 other row, built from the row's own words:
 
-- **smallest possible**: the fewest words that make the id unique, found by adding one word at a time to
-  the rows whose ids still collide;
+- **small**: greedy, not a proven minimum: every row starts with its single most distinctive word, and only
+  the rows whose ids still collide get the next word, until ids are unique or a row has no words left;
 - **never breaks a word** (the default): a word goes into the id whole or not at all, so ``max_len`` skips
   a word that would not fit instead of cutting it (``break_words=True`` allows cutting a prefix as a last
   resort);
@@ -82,6 +82,14 @@ def tfidf_word_scores(texts: Sequence[str], *, word_pattern: str = DFLT_WORD_PAT
     return result
 
 
+def _is_missing(value) -> bool:
+    """None, NaN, pandas NA/NaT: the values that are not equal to themselves, or whose comparison has no truth value."""
+    try:
+        return value is None or bool(value != value)
+    except (TypeError, ValueError):
+        return True
+
+
 def _ranked_words(text: str, scores: dict, word_pattern: str) -> list[tuple[int, str]]:
     """The row's distinct words as ``(position, word)``, most distinctive first (ties: earlier first)."""
     seen: dict[str, int] = {}
@@ -93,7 +101,10 @@ def _ranked_words(text: str, scores: dict, word_pattern: str) -> list[tuple[int,
 
 
 def _candidate(ranked: list[tuple[int, str]], k: int, *, sep: str, max_len: int | None, break_words: bool) -> str:
-    """The id from the ``k`` most distinctive words that fit ``max_len``, in the row's own order."""
+    """The id from the ``k`` most distinctive words that fit ``max_len``, in the row's own order.
+
+    Whole words only; when none fits and ``break_words`` is on, a prefix of the most distinctive one.
+    """
     chosen: list[tuple[int, str]] = []
     length = 0
     for position, word in ranked:
@@ -101,13 +112,11 @@ def _candidate(ranked: list[tuple[int, str]], k: int, *, sep: str, max_len: int 
             break
         extra = len(word) + (len(sep) if chosen else 0)
         if max_len is not None and length + extra > max_len:
-            room = max_len - length - (len(sep) if chosen else 0)
-            if break_words and not chosen and room > 0:
-                chosen.append((position, word[:room]))
-                break
             continue  # all or nothing: this word is skipped, a shorter one may still fit
         chosen.append((position, word))
         length += extra
+    if not chosen and break_words and max_len and ranked:
+        chosen.append((ranked[0][0], ranked[0][1][:max_len]))
     return sep.join(w for _, w in sorted(chosen))
 
 
@@ -137,7 +146,7 @@ def short_ids(
     The result is in the order of ``texts`` and deterministic. Ids made by the fallback are not held to
     ``max_len`` (making rows distinct is what they are for).
     """
-    texts = [str(t) for t in texts]
+    texts = ["" if _is_missing(t) else str(t) for t in texts]  # None and NaN are no text
     scorer = word_score or (lambda ts: tfidf_word_scores(ts, word_pattern=word_pattern))
     scores = scorer(texts)
     ranked = [_ranked_words(t, s, word_pattern) for t, s in zip(texts, scores)]
@@ -164,7 +173,7 @@ def short_ids(
 
     groups = defaultdict(list)
     for i, candidate in enumerate(ids):
-        groups[candidate].append(i)
+        groups[candidate.casefold()].append(i)  # ids differing only in case clash as filenames and urls
     clashes = {c: m for c, m in groups.items() if len(m) > 1 or not c}  # an empty id is never acceptable
     if clashes:
         if fallback == "error":
@@ -173,9 +182,19 @@ def short_ids(
         make = enumerate_fallback if fallback == "index" else fallback
         if not callable(make):
             raise ValueError(f"fallback must be 'index', 'error' or a callable, got {fallback!r}")
-        for candidate, members in clashes.items():
-            for n, i in enumerate(members, start=1):
-                ids[i] = make(candidate, n)
+        taken = {c for c in groups if c not in clashes}
+        for key, members in clashes.items():
+            for i in members:
+                n = 1
+                while True:
+                    new = make(ids[i], n)
+                    if new and new.casefold() not in taken:
+                        break
+                    n += 1
+                    if n > len(texts) + 1:  # an enumerating fallback needs at most one try per row
+                        raise NotUniqueError(f"the fallback cannot make {ids[i]!r} unique")
+                ids[i] = new
+                taken.add(new.casefold())
     return ids
 
 
@@ -186,5 +205,8 @@ def df_short_ids(df, columns: Sequence[str] | None = None, **short_ids_kwargs) -
     Missing values contribute nothing.
     """
     columns = list(df.columns) if columns is None else list(columns)
-    texts = df[columns].fillna("").astype(str).agg(" ".join, axis=1).tolist()
+    if len(df) == 0:
+        return []
+
+    texts = [" ".join("" if _is_missing(v) else str(v) for v in row) for row in df[columns].itertuples(index=False, name=None)]
     return short_ids(texts, **short_ids_kwargs)

@@ -7,7 +7,7 @@ To install:	```pip install garble```
 
 ## Short unique ids
 
-`garble.short_ids` makes the smallest readable id per row from the row's own words: the most distinctive words (tf-idf) first, whole words only, with an enumerated fallback when words cannot tell rows apart.
+`garble.ids` makes the smallest readable id per row from the row's own words: the most distinctive words (tf-idf) first, whole words only, with an enumerated fallback when words cannot tell rows apart.
 
 ```python
 >>> from garble import short_ids
