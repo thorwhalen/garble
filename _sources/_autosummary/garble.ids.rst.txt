@@ -1,0 +1,21 @@
+garble.ids
+==========
+
+.. automodule:: garble.ids
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      df_short_ids
+      enumerate_fallback
+      short_ids
+      tfidf_word_scores
+   
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      NotUniqueError
+   

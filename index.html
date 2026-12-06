@@ -184,7 +184,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -206,6 +206,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="api.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_autosummary/garble.html">garble</a><input aria-label="Toggle navigation of garble" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/garble.base.html">garble.base</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/garble.ids.html">garble.ids</a></li>
 </ul>
 </li>
 </ul>
@@ -243,7 +244,7 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
@@ -253,12 +254,22 @@
 <h1>garble<a class="headerlink" href="#garble" title="Link to this heading">¶</a></h1>
 <p>Make bags of words and do stuff with them for make benefit</p>
 <p>To install:	<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">garble</span></code></p>
+<section id="short-unique-ids">
+<h2>Short unique ids<a class="headerlink" href="#short-unique-ids" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">garble.ids</span></code> makes the smallest readable id per row from the row’s own words: the most distinctive words (tf-idf) first, whole words only, with an enumerated fallback when words cannot tell rows apart.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">garble</span><span class="w"> </span><span class="kn">import</span> <span class="n">short_ids</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">short_ids</span><span class="p">([</span><span class="s2">"red apple pie"</span><span class="p">,</span> <span class="s2">"green apple tart"</span><span class="p">,</span> <span class="s2">"red cherry pie"</span><span class="p">,</span> <span class="s2">"red apple tart"</span><span class="p">])</span>
+<span class="go">['pie', 'green', 'cherry', 'tart']</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">df_short_ids(df,</span> <span class="pre">columns)</span></code> does the same for dataframe columns. Constraints are parameters: <code class="docutils literal notranslate"><span class="pre">max_len</span></code>, <code class="docutils literal notranslate"><span class="pre">break_words</span></code>, <code class="docutils literal notranslate"><span class="pre">word_score</span></code>, <code class="docutils literal notranslate"><span class="pre">fallback</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;index&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;error&quot;</span></code> or a callable).</p>
 <p class="epythet-aggregates">This documentation as a single file: <a href="garble.md">garble.md</a> (Markdown, for agents).</p>
 <div class="toctree-wrapper compound">
 </div>
 </section>
+</section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-11-22 20:50 UTC from <a href="https://github.com/thorwhalen/garble/commit/ff24051e379a4282afdc88a74cc8033a1338adc5">ff24051</a> (master) · garble 0.0.5 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-06 11:42 UTC from <a href="https://github.com/thorwhalen/garble/commit/1d499844b5c012a954714e3553acbbf0f029d905">1d49984</a> (master) · garble 0.0.5 · <a href="about-this-build.html">about this build</a></p>
         </article>
       </div>
       <footer>
@@ -288,8 +299,27 @@
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">garble</a><ul>
+<li><a class="reference internal" href="#short-unique-ids">Short unique ids</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

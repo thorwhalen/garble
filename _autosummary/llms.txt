@@ -5,8 +5,9 @@
 
 ## Pages in this subsection
 
-- [garble](garble.html.md): | &#96;base&#96;   | Core text-vectorization tools — a TF-IDF vectorizer with extra conveniences.   |
+- [garble](garble.html.md): | &#96;base&#96;   | Core text-vectorization tools — a TF-IDF vectorizer with extra conveniences.           ...
 - [garble.base](garble.base.html.md): Core text-vectorization tools — a TF-IDF vectorizer with extra conveniences.
+- [garble.ids](garble.ids.html.md): Short, unique, readable ids made from the words of each row’s text (or dataframe columns) (#1).
 
 ## Optional
 
